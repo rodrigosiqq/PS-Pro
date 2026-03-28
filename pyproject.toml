@@ -9,4 +9,5 @@ dependencies = [
     "flask-sqlalchemy",
     "flask-marshmallow",
     "marshmallow-sqlalchemy",
+    "fpdf2>=2.8.7",
 ]
