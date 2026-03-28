@@ -1,6 +1,8 @@
 import os
 import json
 import io
+from functools import wraps
+import jwt
 from datetime import datetime
 from flask import Blueprint, request, jsonify, current_app, send_file, send_from_directory
 from werkzeug.utils import secure_filename
@@ -12,6 +14,31 @@ bp = Blueprint('plantao', __name__, url_prefix='/api/plantao')
 
 # Extensões permitidas
 ALLOWED_EXTENSIONS = {'xls', 'xlsx', 'csv'}
+
+
+def token_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        token = None
+        # O token geralmente vem no Header 'Authorization'
+        if 'Authorization' in request.headers:
+            # Padrão: "Bearer <token>"
+            auth_header = request.headers['Authorization']
+            token = auth_header.split(" ")[1] if " " in auth_header else auth_header
+
+        if not token:
+            return jsonify({'error': 'Token de acesso faltando!'}), 401
+
+        try:
+            # Decodifica o token usando a SECRET_KEY
+            data = jwt.decode(token, current_app.config['SECRET_KEY'], algorithms=["HS256"])
+            current_user_id = data['user_id']
+        except Exception as e:
+            return jsonify({'error': 'Token invalido ou expirado!'}), 401
+
+        return f(current_user_id, *args, **kwargs)
+
+    return decorated
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
