@@ -1,4 +1,5 @@
-# Plantão Service Pro (PS-Pro)
+# Plantão Service Pro (PS-Pro)> **⚠️ AVISO IMPORTANTE:** Este sistema **NÃO É UM PAINEL (DASHBOARD)**. O PS-Pro é uma ferramenta de **Workflow Transacional de Missão Crítica**. Enquanto painéis apenas visualizam dados, o PS-Pro gerencia o estado, a custódia e a responsabilidade técnica de operações em tempo real.
+
 
 O **Plantão Service Pro** é uma plataforma robusta de missão crítica desenvolvida para a gestão e passagem de plantões técnicos. Diferente de um simples painel de visualização, o sistema é uma ferramenta operacional completa que garante a rastreabilidade, continuidade e integridade das informações transferidas entre equipes técnicas em regimes de escala.
 
@@ -19,18 +20,16 @@ O sistema é composto pelos seguintes microserviços:
 1.  **Auth Service:** Gestão de identidade, permissões (RBAC) e sessões.
 2.  **Duty Service:** Núcleo do sistema, responsável pela criação, edição e fechamento de plantões.
 3.  **Asset Service:** Gerenciamento dos ativos e sistemas monitorados durante o plantão.
-4.  **Notification Service:** Alertas via E-mail/Slack/Teams sobre eventos críticos não resolvidos.
-5.  **Report Service:** Geração de indicadores de performance (KPIs) e relatórios de incidentes.
+4.  **Report Service:** Geração de indicadores de performance (KPIs) e relatórios de incidentes.
 
 ## 🛠️ Tecnologias Utilizadas
 
-*   **Backend:** Node.js / Go / Python (FastAPI)
-*   **Comunicação:** gRPC e RabbitMQ/Kafka para mensageria assíncrona.
-*   **Banco de Dados:** PostgreSQL (Dados relacionais) e Redis (Cache/Sessões).
-*   **Infraestrutura:** Docker & Kubernetes.
-*   **Documentação API:** Swagger/OpenAPI.
+*   **Backend:**  Python (Flask)
+*   **Banco de Dados:** SQLite (Dados relacionais) Com possibilidades de mudança para outros bancos pois o sistema é desenvolvido com SQLAlchemy e BluePrints.
+*   **Infraestrutura:** Docker & Docker Compose.
 
 ## 📋 Pré-requisitos
 
 *   Docker e Docker Compose
-*   Node.js (v18+)
+*   Python && Flask (3.13++)
+*   Demais dependencias podem ser checadas no Toml
