@@ -2,6 +2,7 @@ from flask import Flask
 from .database import db
 
 def create_app():
+
     app = Flask(__name__)
     
     # Configuração do SQLite local
@@ -13,6 +14,9 @@ def create_app():
     with app.app_context():
         # Importamos as rotas e modelos aqui dentro para evitar erros
         from . import routes, models
+
+        app.register_blueprint(routes.bp)
+
         db.create_all() 
         
     return app
