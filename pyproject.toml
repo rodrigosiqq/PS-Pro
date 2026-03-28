@@ -5,8 +5,8 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    flask
-    flask-sqlalchemy
-    flask-marshmallow
-    marshmallow-sqlalchemy
+    "flask",
+    "flask-sqlalchemy",
+    "flask-marshmallow",
+    "marshmallow-sqlalchemy",
 ]
