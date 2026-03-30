@@ -2,11 +2,20 @@ from flask import Flask
 from .database import db
 from dotenv import load_dotenv
 import os
+from flask_cors import CORS
 
 load_dotenv()
 def create_app():
 
     app = Flask(__name__)
+
+    # 2. Configuração do CORS
+    # Permitimos especificamente o header Authorization para o JWT
+    CORS(app, resources={r"/api/*": {
+        "origins": "http://localhost:5173",
+        "methods": ["GET", "POST", "OPTIONS"],
+        "allow_headers": ["Content-Type", "Authorization"]
+    }})
     
     # Configuração do SQLite local
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///plantao.db'

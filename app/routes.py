@@ -10,6 +10,7 @@ from fpdf import FPDF
 from .models import PassagemPlantao
 from .database import db
 
+
 bp = Blueprint('plantao', __name__, url_prefix='/api/plantao')
 
 # --- 1. DEFINIÇÃO DO DECORADOR (DEVE FICAR AQUI) ---
