@@ -6,11 +6,13 @@ class PassagemPlantao(db.Model):
     
     id = db.Column(db.Integer, primary_key=True)
     data_criacao = db.Column(db.DateTime, default=datetime.utcnow)
+
     
     # --- Checklist e Ocorrências ---
     # Armazena um dicionário/lista de ferramentas e seu estado (ex: {"chave_fenda": True})
     checklist_ferramentas = db.Column(db.JSON, nullable=False)
     complicacoes = db.Column(db.Text, nullable=True)
+    ocorrencias = db.Column(db.Text, nullable=True)
     
     # --- Ordem de Serviço (OS) ---
     os_pendente = db.Column(db.Boolean, default=False)
