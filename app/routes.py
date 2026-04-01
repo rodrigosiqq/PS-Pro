@@ -5,7 +5,7 @@ from functools import wraps
 from datetime import datetime
 from flask import Blueprint, request, jsonify, current_app, send_from_directory
 from werkzeug.utils import secure_filename 
-from .models import PassagemPlantao
+from .models import PassagemPlantao # Removido o 'User' daqui
 from .database import db
 
 bp = Blueprint('plantao', __name__, url_prefix='/api/plantao')
@@ -23,6 +23,7 @@ def token_required(f):
             return jsonify({'error': 'Token faltando!'}), 401
 
         try:
+            # Apenas decodificamos o ID do token para validar o acesso
             data = jwt.decode(token, current_app.config['SECRET_KEY'], algorithms=["HS256"])
             current_user_id = data['user_id']
         except Exception:
@@ -52,15 +53,20 @@ def registrar_plantao(current_user_id):
         arquivo.save(caminho_final)
 
     try:
+        # Pegamos os nomes que o Dashboard (React) está enviando no FormData
+        # tecnicoEntrante e liderTurno devem coincidir com os nomes no seu Dashboard.tsx
         nova_passagem = PassagemPlantao(
             checklist_ferramentas=json.loads(data.get('ferramentas', '[]')),
-            # Capturando os novos campos do Passo 3 do Dashboard
             complicacoes=data.get('complicacoes'), 
-            ocorrencias=data.get('ocorrencias'), # Relato Geral
+            ocorrencias=data.get('ocorrencias'), 
             numero_ticket=data.get('numero_ticket'),
             gerou_ticket=data.get('gerou_ticket') == 'true',
+            
+            # Salvando os nomes textuais no banco do Plantão
+            tecnico_entrante=data.get('tecnicoEntrante', 'Não informado'),
+            lider_turno=data.get('liderTurno', 'Não informado'),
+            
             tecnico_sainte_id=current_user_id,
-            tecnico_entrante_id=0, # Futura integração com Auth
             anexo_relatorio_path=caminho_final
         )
         
@@ -69,6 +75,7 @@ def registrar_plantao(current_user_id):
         return jsonify({"message": "Plantão registrado com sucesso!", "id": nova_passagem.id}), 201
     except Exception as e:
         db.session.rollback()
+        print(f"Erro ao salvar no banco: {e}") # Log para ajudar no terminal
         return jsonify({"error": str(e)}), 500
 
 @bp.route('/historico', methods=['GET'])
@@ -85,8 +92,8 @@ def obter_historico(current_user_id):
 
         return jsonify([{
             "id": p.id,
-            "tecnico_entrante": f"Técnico ID {p.tecnico_sainte_id}", 
-            "lider_turno": "Turno Atual",
+            "tecnico_entrante": p.tecnico_entrante, 
+            "lider_turno": p.lider_turno,
             "data_plantao": p.data_criacao.strftime('%d/%m/%Y'),
             "horario_inicio": p.data_criacao.strftime('%H:%M'),
             "ocorrencias": p.ocorrencias,
@@ -103,7 +110,8 @@ def obter_detalhes_plantao(current_user_id, id):
     p = PassagemPlantao.query.get_or_404(id)
     return jsonify({
         "id": p.id,
-        "tecnico_entrante": f"Técnico ID {p.tecnico_sainte_id}",
+        "tecnico_entrante": p.tecnico_entrante,
+        "lider_turno": p.lider_turno,
         "data_plantao": p.data_criacao.strftime('%d/%m/%Y'),
         "horario_inicio": p.data_criacao.strftime('%H:%M'),
         "ocorrencias": p.ocorrencias,
@@ -121,5 +129,4 @@ def baixar_planilha(current_user_id, plantao_id):
 
     directory = os.path.dirname(plantao.anexo_relatorio_path)
     filename = os.path.basename(plantao.anexo_relatorio_path)
-    return send_from_directory(directory, filename, as_attachment=True)
-
+    return

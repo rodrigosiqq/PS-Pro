@@ -7,6 +7,7 @@ class PassagemPlantao(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     data_criacao = db.Column(db.DateTime, default=datetime.utcnow)
 
+
     
     # --- Checklist e Ocorrências ---
     # Armazena um dicionário/lista de ferramentas e seu estado (ex: {"chave_fenda": True})
@@ -22,10 +23,10 @@ class PassagemPlantao(db.Model):
     gerou_ticket = db.Column(db.Boolean, default=False)
     numero_ticket = db.Column(db.String(50), nullable=True)
     
-    # --- Assinaturas e IDs ---
-    # IDs que virão futuramente do seu Microserviço de Autenticação
-    tecnico_sainte_id = db.Column(db.Integer, nullable=False)
-    tecnico_entrante_id = db.Column(db.Integer, nullable=False)
+ # --- Assinaturas e Informações de Texto ---
+    tecnico_entrante = db.Column(db.String(100), nullable=True) # Nome vindo do Select
+    lider_turno = db.Column(db.String(100), nullable=True)      # Nome vindo do Token
+    tecnico_sainte_id = db.Column(db.Integer, nullable=False)   # Mantemos este para rastro do ID
     
     # --- Arquivos ---
     # Caminho do arquivo XLS no servidor
