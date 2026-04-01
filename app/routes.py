@@ -1,12 +1,10 @@
 import os
 import json
 import jwt
-import io
 from functools import wraps
 from datetime import datetime
-from flask import Blueprint, request, jsonify, current_app, send_from_directory, make_response
+from flask import Blueprint, request, jsonify, current_app, send_from_directory
 from werkzeug.utils import secure_filename 
-from fpdf import FPDF
 from .models import PassagemPlantao
 from .database import db
 
@@ -99,54 +97,20 @@ def obter_historico(current_user_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@bp.route('/gerar_pdf/<int:id>', methods=['GET'])
+@bp.route('/detalhes/<int:id>', methods=['GET'])
 @token_required
-def gerar_pdf(current_user_id, id):
+def obter_detalhes_plantao(current_user_id, id):
     p = PassagemPlantao.query.get_or_404(id)
-    
-    try:
-        pdf = FPDF()
-        pdf.add_page()
-        
-        # Título
-        pdf.set_font("Arial", "B", 16)
-        pdf.cell(190, 10, "RELATORIO DE PASSAGEM DE PLANTAO", ln=True, align='C')
-        pdf.ln(10)
-        
-        # Informações
-        pdf.set_font("Arial", "B", 11)
-        pdf.cell(95, 10, f"Data: {p.data_criacao.strftime('%d/%m/%Y')}")
-        pdf.cell(95, 10, f"Ticket: {p.numero_ticket or 'N/A'}", ln=True)
-        pdf.ln(5)
-        
-        # Seções de texto (Relatório e Complicações)
-        pdf.set_fill_color(230, 230, 230)
-        pdf.cell(190, 10, "1. RELATORIO DE ATIVIDADES", ln=True, fill=True)
-        pdf.set_font("Arial", "", 10)
-        pdf.multi_cell(190, 7, str(p.ocorrencias or "Sem registros."))
-        pdf.ln(5)
-        
-        pdf.set_font("Arial", "B", 11)
-        pdf.cell(190, 10, "2. COMPLICACOES TECNICAS", ln=True, fill=True)
-        pdf.set_font("Arial", "", 10)
-        pdf.multi_cell(190, 7, str(p.complicacoes or "Nenhuma."))
-
-        # Gerar os bytes do PDF
-        # dest='S' retorna uma string/bytes dependendo da versão
-        pdf_content = pdf.output(dest='S')
-        
-        # Se for string (versões antigas do fpdf), converte para bytes
-        if isinstance(pdf_content, str):
-            pdf_content = pdf_content.encode('latin-1')
-
-        response = make_response(pdf_content)
-        response.headers['Content-Type'] = 'application/pdf'
-        response.headers['Content-Disposition'] = f'inline; filename=plantao_{id}.pdf'
-        return response
-
-    except Exception as e:
-        print(f"Erro ao gerar PDF: {str(e)}")
-        return jsonify({"error": "Erro interno ao gerar o documento"}), 500
+    return jsonify({
+        "id": p.id,
+        "tecnico_entrante": f"Técnico ID {p.tecnico_sainte_id}",
+        "data_plantao": p.data_criacao.strftime('%d/%m/%Y'),
+        "horario_inicio": p.data_criacao.strftime('%H:%M'),
+        "ocorrencias": p.ocorrencias,
+        "complicacoes": p.complicacoes,
+        "numero_ticket": p.numero_ticket,
+        "ferramentas": p.checklist_ferramentas
+    })
 
 @bp.route('/download/<int:plantao_id>', methods=['GET'])
 @token_required
@@ -158,3 +122,4 @@ def baixar_planilha(current_user_id, plantao_id):
     directory = os.path.dirname(plantao.anexo_relatorio_path)
     filename = os.path.basename(plantao.anexo_relatorio_path)
     return send_from_directory(directory, filename, as_attachment=True)
+
